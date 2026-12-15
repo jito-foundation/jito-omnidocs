@@ -25,6 +25,10 @@ If you would like to get enrolled, please fill out this [form](https://forms.gle
 
 ### Am I enrolled?
 
+> **Important:** anything using port `9090` for the BAM node API should use
+> `9443` instead. `9443` is the TLS version of the BAM node API, and `9090` is
+> targeted for future deprecation.
+
 Every BAM node publishes its live enrollment config, including each enrolled program's signers, markets, seqno layout and the current CU-price floor (`minimum_maker_lamports`, in lamports per CU). Query any node from the [BAM node registry](#finding-bam-nodes) by IP over HTTPS:
 
 ```sh

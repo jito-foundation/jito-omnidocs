@@ -46,7 +46,8 @@ The following diagram illustrates the general flow of messages, transactions, an
 #### **How do I migrate from the Jito-Solana client to BAM?**
 
 - All existing Jito flags and features are retained.
-- Add the `--bam-url` flag pointing to the BAM node registry, `https://mainnet.registry.bam.jito.wtf/v1/nodes` (Jito-Solana v4.5.1-jito or later; the `/v1/nodes` path is required).
+- Add the `--bam-url` flag pointing to the BAM node registry, `https://mainnet.registry.bam.jito.wtf/v1/nodes`. From v4.5.1-jito the registry is the default on mainnet and testnet: a single-node URL is replaced by the registry with a warning, unless you pin it with `--bam-direct`.
+- Open ports `443` (registry list) and `50056` (TLS to the BAM node) outbound from your validator.
 - No other CLI syntax changes are required.
 
 See [https://bam.dev/validators/](https://bam.dev/validators/) for more information.

@@ -27,6 +27,10 @@ access. DBI credentials are issued separately.
 
 ## Transports
 
+> **Important:** anything using port `9090` for the BAM node API should use
+> `9443` instead. `9443` is the TLS version of the BAM node API, and `9090` is
+> targeted for future deprecation.
+
 | | JSON-RPC | QUIC |
 |---|---|---|
 | Endpoint | `https://<node-ip>:9443/api/v1/bundles` | `<node-ip>:11228` |

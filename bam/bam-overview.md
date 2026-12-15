@@ -46,7 +46,7 @@ The following diagram illustrates the general flow of messages, transactions, an
 #### **How do I migrate from the Jito-Solana client to BAM?**
 
 - All existing Jito flags and features are retained.
-- Add the `--bam-url` flag pointing to the generic BAM Node URL.
+- Add the `--bam-url` flag pointing to the BAM node registry, `https://mainnet.registry.bam.jito.wtf/v1/nodes` (Jito-Solana v4.5.1-jito or later; the `/v1/nodes` path is required).
 - No other CLI syntax changes are required.
 
 See [https://bam.dev/validators/](https://bam.dev/validators/) for more information.

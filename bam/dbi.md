@@ -29,7 +29,7 @@ access. DBI credentials are issued separately.
 
 | | JSON-RPC | QUIC |
 |---|---|---|
-| Endpoint | `http://<region>.mainnet.bam.jito.wtf:9090/api/v1/bundles` | `<region>.mainnet.bam.jito.wtf:11228` |
+| Endpoint | `https://<node-ip>:9443/api/v1/bundles` | `<node-ip>:11228` |
 | Request | Standard `sendBundle` with `{"encoding": "base64"}` | One bundle per unidirectional stream, ALPN `solana-tpu` |
 | Credential | Jito-issued UUID in the `x-jito-auth` header | Jito-allowlisted Ed25519 keypair |
 | Response | A bundle ID (32 bytes, base64) | A stream acknowledgment only, no bundle ID |
@@ -40,8 +40,56 @@ access. DBI credentials are issued separately.
 - New or changed access can take up to 80 seconds to reach every BAM node.
 - For QUIC, use a dedicated keypair. It needs no SOL and should be neither
   your fee payer nor a trading wallet. Share only its public key with Jito.
-- `<region>` is a BAM region code; see
-  [Choose Your Region](https://bam.dev/validators/#choose-region).
+- `<node-ip>` is a node's `ip` from the [BAM node registry](#finding-bam-nodes).
+  Both transports use TLS; JSON-RPC runs over HTTPS on port 9443, so your
+  UUID is never sent in plaintext.
+
+## Finding BAM nodes
+
+The BAM node registry publishes the list of healthy BAM nodes that are
+accepting traffic. It is refreshed every 60 seconds.
+
+| Network | Registry |
+|---|---|
+| Mainnet | `https://mainnet.registry.bam.jito.wtf/v1/nodes` |
+| Testnet | `https://testnet.registry.bam.jito.wtf/v1/nodes` |
+
+```sh
+curl -sS https://mainnet.registry.bam.jito.wtf/v1/nodes | jq .
+```
+
+```json
+{
+  "generated_at": "2026-12-09T18:05:30.64027Z",
+  "nodes": [
+    { "ip": "63.254.180.11", "grpc_port": 50056, "region": "sea-mainnet-bam-1-tee" },
+    { "ip": "63.254.180.13", "grpc_port": 50056, "region": "sea-mainnet-bam-2-tee" }
+  ]
+}
+```
+
+- **Connect by IP, not by hostname.** Each node's TLS certificate names its IP
+  address, so an HTTPS request to a DNS name fails the certificate check. Use
+  normal certificate verification; no pinning or custom CA is needed.
+- **Ignore `grpc_port`.** It is the validator port. DBI uses 9443 (JSON-RPC)
+  and 11228 (QUIC).
+- **Fetch the list every 60 seconds** and use each node's `ip`.
+- **Send to the leader's node, or to every node.** Look up the leader in
+  [`https://explorer.bam.dev/api/v1/validators`](https://explorer.bam.dev/api/v1/validators)
+  and match its `bam_node_connection` to a `region` in the registry. That value
+  reflects the validator's connection within about the last minute and does
+  not predict a switch. Sending to every node needs no leader tracking.
+
+### Migrating from regional hostnames
+
+The `<region>.mainnet.bam.jito.wtf` names and plain HTTP on port 9090 keep
+working during the migration window, and are retired after it. Regional names
+also no longer cover every node: each points at a single node in its region.
+
+| | Before | After |
+|---|---|---|
+| JSON-RPC | `http://sea.mainnet.bam.jito.wtf:9090/api/v1/bundles` | `https://63.254.180.11:9443/api/v1/bundles` |
+| QUIC | `sea.mainnet.bam.jito.wtf:11228` | `63.254.180.11:11228` |
 
 ### QUIC connection closed with code 2
 

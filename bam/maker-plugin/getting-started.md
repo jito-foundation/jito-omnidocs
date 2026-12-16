@@ -27,7 +27,7 @@ If you would like to get enrolled, please fill out this [form](https://forms.gle
 
 > **Important:** anything using port `9090` for the BAM node API should use
 > `9443` instead. `9443` is the TLS version of the BAM node API, and `9090` is
-> targeted for future deprecation.
+> scheduled to be removed on February 1, 2027.
 
 Every BAM node publishes its live enrollment config, including each enrolled program's signers, markets, seqno layout and the current CU-price floor (`minimum_maker_lamports`, in lamports per CU). Query any node from the [BAM node registry](#finding-bam-nodes) by IP over HTTPS:
 
@@ -108,7 +108,7 @@ curl -sS https://mainnet.registry.bam.jito.wtf/v1/nodes | jq -r '.nodes[] | "\(.
 - **Connect to the HTTP API by IP.** Each node's TLS certificate names its IP address, so an HTTPS request to a DNS name fails the certificate check. Use normal certificate verification; no pinning or custom CA is needed.
 - **Targeting the leader's node (optional).** Look up the leader in `https://explorer.bam.dev/api/v1/validators` and match its `bam_node_connection` to a `region` in the registry. That value reflects the validator's connection within about the last minute and does not predict a switch.
 
-The PTPU, wire format, enrollment and fee floor are unchanged. The `<region>.{mainnet,testnet}.bam.jito.wtf` names and plain HTTP on port 9090 keep working during the migration window and are retired after it. Each regional name now points at a single node in its region, so sending to them alone misses nodes.
+The PTPU, wire format, enrollment and fee floor are unchanged. The `<region>.{mainnet,testnet}.bam.jito.wtf` names and plain HTTP on port 9090 keep working until **February 1, 2027**, when they are retired. Each regional name now points at a single node in its region, so sending to them alone misses nodes.
 
 There is no connection handshake. Send and forget. Retransmitting the same packet within the 370ms deduplication window is safe — duplicates are filtered at no cost. For a newer update, send a new transaction with a higher seqno rather than retransmitting.
 

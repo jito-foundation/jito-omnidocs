@@ -29,7 +29,7 @@ access. DBI credentials are issued separately.
 
 > **Important:** anything using port `9090` for the BAM node API should use
 > `9443` instead. `9443` is the TLS version of the BAM node API, and `9090` is
-> targeted for future deprecation.
+> scheduled to be removed on February 1, 2027.
 
 | | JSON-RPC | QUIC |
 |---|---|---|
@@ -47,6 +47,14 @@ access. DBI credentials are issued separately.
 - `<node-ip>` is a node's `ip` from the [BAM node registry](#finding-bam-nodes).
   Both transports use TLS; JSON-RPC runs over HTTPS on port 9443, so your
   UUID is never sent in plaintext.
+
+### QUIC connection closed with code 2
+
+A QUIC connection closed with application error code 2 means the keypair is
+not allowlisted, or its access has not been activated yet. If you have just
+been approved, reconnect after activation (allow up to 80 seconds). The same
+close code is also used when connections from one IP arrive too fast, so
+reconnect with backoff rather than in a tight loop.
 
 ## Finding BAM nodes
 
@@ -87,21 +95,13 @@ curl -sS https://mainnet.registry.bam.jito.wtf/v1/nodes | jq .
 ### Migrating from regional hostnames
 
 The `<region>.mainnet.bam.jito.wtf` names and plain HTTP on port 9090 keep
-working during the migration window, and are retired after it. Regional names
+working until **February 1, 2027**, when they are retired. Regional names
 also no longer cover every node: each points at a single node in its region.
 
 | | Before | After |
 |---|---|---|
 | JSON-RPC | `http://sea.mainnet.bam.jito.wtf:9090/api/v1/bundles` | `https://63.254.180.11:9443/api/v1/bundles` |
 | QUIC | `sea.mainnet.bam.jito.wtf:11228` | `63.254.180.11:11228` |
-
-### QUIC connection closed with code 2
-
-A QUIC connection closed with application error code 2 means the keypair is
-not allowlisted, or its access has not been activated yet. If you have just
-been approved, reconnect after activation (allow up to 80 seconds). The same
-close code is also used when connections from one IP arrive too fast, so
-reconnect with backoff rather than in a tight loop.
 
 ## Rate limits
 

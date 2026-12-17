@@ -25,10 +25,14 @@ If you would like to get enrolled, please fill out this [form](https://forms.gle
 
 ### Am I enrolled?
 
-Every BAM node publishes its live enrollment config, including each enrolled program's signers, markets, seqno layout and the current CU-price floor (`minimum_maker_lamports`, in lamports per CU):
+> **Important:** anything using port `9090` for the BAM node API should use
+> `9443` instead. `9443` is the TLS version of the BAM node API, and `9090` is
+> scheduled to be removed on February 1, 2027.
+
+Every BAM node publishes its live enrollment config, including each enrolled program's signers, markets, seqno layout and the current CU-price floor (`minimum_maker_lamports`, in lamports per CU). Query any node from the [BAM node registry](#finding-bam-nodes) by IP over HTTPS:
 
 ```sh
-curl -sS http://fra.mainnet.bam.jito.wtf:9090/api/v1/mpp/config
+curl -sS https://63.254.180.11:9443/api/v1/mpp/config
 ```
 
 ### Checking a transaction before you send it
@@ -36,7 +40,7 @@ curl -sS http://fra.mainnet.bam.jito.wtf:9090/api/v1/mpp/config
 Packets that fail validation are silently discarded. To find out why, run a transaction through the same validation path:
 
 ```sh
-curl -X POST http://<region>.mainnet.bam.jito.wtf:9090/api/v1/mpp/simulate \
+curl -X POST https://<node-ip>:9443/api/v1/mpp/simulate \
   -H 'content-type: application/json' \
   -d '{"transaction":"<base64-encoded VersionedTransaction>"}'
 ```
@@ -81,10 +85,30 @@ Send raw wire-format Solana transactions as **UDP datagrams** to the PTPU socket
 | Protocol | UDP (raw datagrams, no framing) |
 | Encoding | Standard Solana wire format |
 | Port | **5012** |
-| Mainnet hosts | `ams` `dfw` `dub` `ewr` `fra` `iad` `lax` `lon` `pit` `sea` `sin` `slc` `sqq` `tyo`, each as `<code>.mainnet.bam.jito.wtf` |
-| Testnet hosts | `dfw` `ewr` `fra` `slc`, each as `<code>.testnet.bam.jito.wtf` |
+| Destinations | `<ip>:5012` for every node in the [BAM node registry](#finding-bam-nodes) |
 
-Not every BAM region runs the PTPU. Jito recommends sending to every listed region, which needs no leader-tracking logic. Node IPs can change on failover, so re-resolve the DNS names regularly rather than pinning IPs. [jito-labs/mpp-sender](https://github.com/jito-labs/mpp-sender) is a working Rust example that targets upcoming BAM leaders instead.
+Jito recommends sending to every node in the registry, which needs no leader-tracking logic. Fetch the registry every 60 seconds so your destinations follow nodes as they join, drain or fail over. [jito-labs/mpp-sender](https://github.com/jito-labs/mpp-sender) is a working Rust example that targets upcoming BAM leaders instead.
+
+### Finding BAM nodes
+
+The BAM node registry publishes the list of healthy BAM nodes that are accepting traffic:
+
+| Network | Registry |
+|---|---|
+| Mainnet | `https://mainnet.registry.bam.jito.wtf/v1/nodes` |
+| Testnet | `https://testnet.registry.bam.jito.wtf/v1/nodes` |
+
+List every PTPU destination:
+
+```sh
+curl -sS https://mainnet.registry.bam.jito.wtf/v1/nodes | jq -r '.nodes[] | "\(.ip):5012"'
+```
+
+- **Use each node's `ip`.** Ignore `grpc_port`; it is the validator port. The PTPU is on UDP 5012 and the HTTP API (`/api/v1/mpp/config`, `/api/v1/mpp/simulate`, `/api/v1/validators`) is on `https://<ip>:9443`.
+- **Connect to the HTTP API by IP.** Each node's TLS certificate names its IP address, so an HTTPS request to a DNS name fails the certificate check. Use normal certificate verification; no pinning or custom CA is needed.
+- **Targeting the leader's node (optional).** Look up the leader in `https://explorer.bam.dev/api/v1/validators` and match its `bam_node_connection` to a `region` in the registry. That value reflects the validator's connection within about the last minute and does not predict a switch.
+
+The PTPU, wire format, enrollment and fee floor are unchanged. The `<region>.{mainnet,testnet}.bam.jito.wtf` names and plain HTTP on port 9090 keep working until **February 1, 2027**, when they are retired. Each regional name now points at a single node in its region, so sending to them alone misses nodes.
 
 There is no connection handshake. Send and forget. Retransmitting the same packet within the 370ms deduplication window is safe — duplicates are filtered at no cost. For a newer update, send a new transaction with a higher seqno rather than retransmitting.
 

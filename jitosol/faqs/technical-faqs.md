@@ -56,7 +56,7 @@ Jito uses **StakeNet**, an automated validator selection system with transparent
 - Not run unsafe consensus modifications
 - Using acceptable Tip Distribution merkle root upload authority (TipRouter or OldJito)
 - Not blacklisted by governance
-- Maintain ≥ 5 epochs of continuous voting with ≥ 5,000 SOL minimum stake
+- Maintain ≥ 5 epochs of continuous voting with ≥ 25,000 SOL minimum stake
 - Vote on ≥ 97% of expected slots in each of the last 30 epochs
 
 **Scoring System:**
@@ -70,7 +70,7 @@ Validators that pass all binary criteria are ranked using a 4-tier hierarchical 
 
 The 4-tier score ensures that differences in higher-priority tiers (like inflation commission) always dominate lower-priority tiers. This raw score is then multiplied by all binary eligibility factors - if any factor is zero, the final score becomes zero.
 
-The top 400 validators by overall score are selected for delegation in each 10-epoch cycle.
+The top 250 validators by overall score are selected for delegation in each 10-epoch cycle. Under [JIP-43](/stakenet/governance#jip-43), this target is reduced by 25 (to a floor of 100) whenever it exceeds 80% of eligible validators.
 
 *StakeNet parameters and thresholds are subject to change through Jito DAO governance.*
 
@@ -93,7 +93,7 @@ The StakeNet system automatically handles underperforming validators:
 
 - **Regular Rebalancing**: Every 10 epochs (approximately 20-30 days)
 - **Instant Unstaking**: Evaluated every epoch for critical issues
-- **Target Allocation**: Each selected validator gets 1/400th of the total pool
+- **Target Allocation**: Each selected validator gets 1/250th of the total pool
 - **Safety Caps**: Various limits protect against excessive stake movement
 
 ## MEV and Priority Fee Distribution

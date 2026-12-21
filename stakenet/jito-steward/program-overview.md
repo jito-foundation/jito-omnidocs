@@ -89,7 +89,7 @@ Take a look at the implementation in [score.rs](https://github.com/jito-foundati
 
 Once all the validators are scored, we need to calculate the stake distribution we will be aiming for during this cycle.
 
-The top validators by overall score will become our validator set (the number is configurable via the `num_delegation_validators` parameter, currently set to 400). Each selected validator receives an equal share of the pool (1/400th when 400 validators are selected). If there are fewer eligible validators (having a non-zero score) than the target number, all eligible validators are included in the delegation set.
+The top validators by overall score will become our validator set (the number is configurable via the `num_delegation_validators` parameter, currently set to 250 per [JIP-43](/stakenet/governance#jip-43)). Each selected validator receives an equal share of the pool (1/250th when 250 validators are selected). If there are fewer eligible validators (having a non-zero score) than the target number, all eligible validators are included in the delegation set.
 
 At the end of this step, we have a list of target delegations, representing proportions of the share of the pool, not fixed lamport amounts.
 

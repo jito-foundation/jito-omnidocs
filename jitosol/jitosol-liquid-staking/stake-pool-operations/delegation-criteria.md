@@ -20,7 +20,7 @@ Validators must meet all of the following binary criteria to be eligible for del
 - Not run unsafe consensus modifications
 - Using acceptable Tip Distribution merkle root upload authority (TipRouter or OldJito)
 - Not blacklisted by governance
-- Maintain ≥ 5 epochs of continuous voting with ≥ 5,000 SOL minimum stake
+- Maintain ≥ 5 epochs of continuous voting with ≥ 25,000 SOL minimum stake
 - Vote on ≥ 97% of expected slots in each of the last 30 epochs
 
 Failing any single criterion results in an overall score of zero, making the validator ineligible for delegation.
@@ -36,11 +36,11 @@ Validators that pass all binary criteria are ranked using a 4-tier hierarchical 
 
 The 4-tier score ensures that differences in higher-priority tiers (like inflation commission) always dominate lower-priority tiers. This raw score is then multiplied by all binary eligibility factors - if any factor is zero, the final score becomes zero.
 
-The top 400 validators by overall score are selected for delegation in each 10-epoch cycle.
+The top 250 validators by overall score are selected for delegation in each 10-epoch cycle. Under [JIP-43](/stakenet/governance#jip-43), this target is reduced by 25 (to a floor of 100) whenever it exceeds 80% of eligible validators, so entry stays competitive as the Solana validator set changes.
 
 ## Delegation methodology
 
-- Each selected validator receives a target allocation of 1/400th of the total pool
+- Each selected validator receives a target allocation of 1/250th of the total pool
 - Target allocations are percentage-based and scale automatically with pool growth
 - New deposits increase all validators' target stake proportionally
 

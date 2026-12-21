@@ -58,7 +58,7 @@ Yes. Your existing validator running jito-solana is sufficient to run AgaveBAM, 
 
 #### **Does BAM work with Jito Bundles?**
 
-Yes, AgaveBAM and FireBAM sequence both normal transactions and Jito Bundles.
+Yes, AgaveBAM and FireBAM sequence both normal transactions and Jito Bundles. See [How BAM schedules transactions](/bam/scheduling).
 
 #### **Does BAM affect my JitoSOL rank or SFDP delegation?**
 

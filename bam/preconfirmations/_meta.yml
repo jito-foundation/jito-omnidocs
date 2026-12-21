@@ -1,5 +1,6 @@
 title: Preconfirmations
-subtitle: The stream of transactions a BAM leader has committed to executing.
+subtitle: The stream of transactions BAM has sent to the leader to execute.
 pages:
   - searchers
+  - direct-stream
   - validators

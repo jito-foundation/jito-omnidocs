@@ -3,4 +3,6 @@ subtitle: Deterministic quote scheduling for market makers during BAM slots.
 pages:
   - how-it-works
   - getting-started
+  - multi-market-updates
+  - debugging
   - faqs

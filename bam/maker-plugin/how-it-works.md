@@ -25,9 +25,9 @@ Maker Priority Plugin transactions follow a completely separate ingestion path f
 
 ## Scheduling Logic
 
-Every auction round, BAM assembles a batch of transactions for the validator in two sequential phases. Each round lasts a fixed **40 ms**.
+Every auction round, BAM assembles a batch of transactions for the validator in two sequential phases. Each round lasts **40 ms**.
 
-Phase 1 drains all maker priority plugin transactions received during the previously scheduled round and schedules the surviving updates at the top of the batch in ascending sequence-number order before Phase 2 begins. This ordering is structural and cannot be changed by paying higher fees or tips. Within Phase 2, bundles and regular transactions compete on the same priority score under the same scheduling logic.
+Phase 1 drains all maker priority plugin transactions received during the previously scheduled round and schedules the surviving updates at the top of the batch in ascending sequence-number order before Phase 2 begins. This ordering is structural and cannot be changed by paying higher fees or tips. Within Phase 2, bundles and regular transactions compete on the same [priority score](/bam/scheduling#scoring).
 
 ---
 
@@ -43,7 +43,7 @@ Phase 1 drains all maker priority plugin transactions received during the previo
 
 **Separate failure domain.** The PTPU is isolated from the standard TPU. A malformed or invalid maker packet cannot disrupt normal transaction ingestion.
 
-**No Jito tip required.** Maker plugin transactions are standard Solana transactions paying compute unit fees. They do not require tips to Jito tip PDAs, but they must meet a compute-unit price floor of **1 lamport per compute unit** (1,000,000 micro-lamports per CU), reported live as `minimum_maker_lamports`.
+**No Jito tip required.** Maker plugin transactions are standard Solana transactions paying compute unit fees. They do not require tips to Jito tip PDAs, but they must meet a compute-unit price floor of **1 lamport per compute unit** (1,000,000 micro-lamports per CU), reported live as `minimum_maker_lamports`. v1 transactions pay it [through the message header](/bam/maker-plugin/getting-started#transaction-format).
 
 ---
 
@@ -55,9 +55,9 @@ Every packet arriving at the PTPU must pass all of the following checks or it is
 | --- | --- |
 | Exactly one signer | Multi-sig transactions are rejected |
 | Enrolled signer | The signing keypair must be enrolled |
-| Enrolled market account | The transaction must write to an enrolled market account, and may write only to enrolled market accounts (and the signer) |
+| Enrolled market account | The transaction must write to an enrolled market account (exactly one in `single_market` mode), and may write only to enrolled market accounts (and the signer) |
 | Allowed programs only | Only the enrolled market program, Compute Budget program, and System program are permitted. Any other program causes rejection. |
-| Compute unit price floor | At least 1 lamport per compute unit (`minimum_maker_lamports`) |
+| Compute unit price floor | At least 1 lamport per compute unit (`minimum_maker_lamports`). [Where it is read from](/bam/maker-plugin/getting-started#transaction-format) depends on the transaction version |
 | Sequence number (seqno) | A little-endian u64 (8 bytes) or u32 (4 bytes) must be present at the enrolled byte offset in the instruction data |
 
 ---
@@ -71,4 +71,4 @@ Validated maker transactions are held in a dedicated buffer, separate from the r
 
 The result: no matter how many updates a maker sends within one auction round, **only one update per market reaches the validator. Because only the latest one is scheduled, the plugin always forwards the freshest update.**
 
-A `multi_market` enrollment lets one instruction update several market accounts; the same per-account rule applies to each account it writes. Worked examples are in [multi-market-coalesce.md](https://github.com/jito-foundation/bam-plugins/blob/master/maker-priority/multi-market-coalesce.md).
+A `multi_market` enrollment lets one instruction update several market accounts; the same per-account rule applies to each account it writes. See [Multi-market updates](/bam/maker-plugin/multi-market-updates) for worked examples.

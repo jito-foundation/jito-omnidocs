@@ -24,10 +24,10 @@ immediately. There is nothing to configure and no new account to open.
 
 ## What you are actually selling
 
-A preconfirmation is the stream of transactions the current BAM-enabled leader
-has **committed to executing**, as scheduled by a BAM Node. It sits upstream of
-shreds — the commit fires before those transactions are shredded and propagated
-across the network.
+Preconfirmations are the stream of transactions a BAM Node has **dispatched to
+you** to execute while you are the leader. It sits upstream of shreds — the
+transactions are published as they are sent to you, before they are shredded and
+propagated across the network.
 
 That head start is the product. Early testing with distribution partners
 measured a **p50 advantage of 5–10ms** over their existing shred streams, which
@@ -36,11 +36,11 @@ market-making desks. Collectively, BAM validators covered **over 34% of network
 stake** at launch (September 2026); the
 [BAM explorer](https://bam.dev/explorer/) reports the current share.
 
-It is not a prediction and not finality. A preconfirmation is emitted only after
-your validator has received a scheduled batch and committed to executing it, so
-the stream reflects what you have already agreed to execute, in that order. You
-can still skip the slot or land on a fork — a preconfirmation says what will
-execute if the block lands, not that the block will land.
+It is scheduled work, not finality. A preconfirmation is emitted when the BAM Node
+dispatches a scheduled batch to your validator, so the stream shows what you have
+been asked to execute, in that order. Work sent near the end of your slot is
+published only once your validator has committed to it. A dispatched transaction
+can still miss the slot, and you can still skip the slot or land on a fork.
 
 ## How the revenue reaches you
 

@@ -15,13 +15,25 @@ Jito manages enrollment; there is no self-serve registration API. For each marke
 | Program ID | The Solana program your market update instruction targets |
 | Market account | The writable market account pubkey your transactions update (up to 256 per program) |
 | Update mode | `single_market` (one market per transaction) or `multi_market` (one instruction updates several markets) |
-| Seqno offset | Byte offset within your instruction data where the u64 sequence number begins |
+| Seqno offset | Byte offset within your instruction data where the sequence number begins |
 | Seqno length | `8` for a u64 or `4` for a u32, little-endian |
-| Seqno indexed from end | Optional: read the offset backwards from the end of the instruction data |
+| Seqno indexed from end | Optional: read the offset backwards from the end of the instruction data. The seqno starts at `data_len - offset`, so a u64 in the last 8 bytes is offset `8`. Use this when its position from the start varies |
 | Seqno XOR mask | Optional: a mask XOR'd against the decoded value |
 | Account filter | Optional additional account used to disambiguate markets |
 
 If you would like to get enrolled, please fill out this [form](https://forms.gle/b4eTh2tD97rTnA2x9).
+
+> **One seqno position per program.** If you send more than one instruction type, each must carry the seqno at the enrolled offset. Otherwise BAM reads the wrong bytes, treats those updates as stale or duplicate, and they lose maker priority.
+
+### Configuration requirements
+
+Jito checks every configuration on-chain before enrolling or changing it, and may re-check it later. A configuration that fails is not enrolled.
+
+- **Program:** deployed and executable on the network you are enrolling on. Mainnet and testnet are configured separately.
+- **Market accounts:** each must be owned by the enrolled program, normally as a PDA. Markets are matched by exact pubkey, so new markets must be added to your configuration.
+- **Accounts not yet created:** each market account should exist when you request enrollment. If one will be created later, say so in your request.
+- **Signer:** a plain wallet, owned by the System Program, that pays the transaction fee. It can't also be one of your market accounts, and it can be enrolled for only one program.
+- **Retired markets and signers:** ask Jito to remove them when you stop using them.
 
 ### Am I enrolled?
 
@@ -45,13 +57,26 @@ curl -X POST https://<node-ip>:9443/api/v1/mpp/simulate \
   -d '{"transaction":"<base64-encoded VersionedTransaction>"}'
 ```
 
-An accepted transaction returns `{"status": "valid", "seqno": "..."}` with the seqno the node extracted; a rejected one returns `{"status": "invalid", "error": "..."}`. It does not execute the transaction or check its signature.
+An accepted transaction returns `{"status": "valid", "seqno": "..."}` with the seqno the node extracted; a rejected one returns `{"status": "invalid", "error": "..."}`. It does not execute the transaction or check its signature. Check that the returned seqno is the one you wrote: that confirms your offset.
+
+The `config`, `simulate` and `validators` endpoints on each node share a limit of 1 request per second per IP. Requests over the limit get HTTP 429, so space out your calls.
+
+If a transaction passes here but doesn't land where you expect, see [Debugging](/bam/maker-plugin/debugging).
 
 ---
 
 ## Transaction Format
 
-### Canonical structure
+Legacy, v0 and v1 (SIMD-0385) transactions are supported. The price floor is the same for all of them, 1 lamport per compute unit, but it is read from a different place:
+
+| Version | Max size | Where the priority fee is read from |
+| --- | --- | --- |
+| Legacy / v0 | 1,232 bytes | A `SetComputeUnitPrice` instruction of at least 1,000,000 micro-lamports |
+| v1 | 4,096 bytes | The message header: `priority_fee_lamports` must be at least 1 lamport × `compute_unit_limit`, and `compute_unit_limit` must be set and non-zero |
+
+In a v1 transaction, `priority_fee_lamports` is a total, not a per-CU price, and Compute Budget instructions do not count toward the floor. In a legacy or v0 transaction you can usually leave out `SetLoadedAccountsDataSizeLimit`: maker updates are scheduled first whatever their score. Large v1 transactions can exceed the network's packet size (often about 1,500 bytes), and a UDP datagram that gets fragmented may be lost on the way.
+
+### Canonical structure (legacy and v0)
 
 ```
 Transaction {
@@ -124,7 +149,8 @@ The seqno determines which update survives coalescing within a batch. Rules:
 
 - **Always increase seqno for newer data.** The buffer keeps only the highest seqno per market. A lower seqno than one already buffered will be dropped.
 - **Per-market coalescing.** Coalescing is independent per market account, so one counter that rises over time works for every market.
+- **Unique per transaction in `multi_market` mode.** If two buffered transactions for your program carry the same seqno, only the latest is kept, even if they update different markets.
 - **No gap requirement.** Any monotonically increasing scheme works (increment by 1, by microseconds, etc.).
-- **Globally monotonic.** The highest seen seqno persists across auction cycles; use a source that is monotonic over the full process lifetime.
+- **Always rising.** The highest seen seqno carries over between auction rounds and resets only when the BAM node has no upcoming leader slots to serve. Use a source that keeps rising across restarts.
 
 **Recommended:** Unix timestamp in microseconds (`u64`, 8-byte width).

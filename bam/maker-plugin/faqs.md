@@ -11,7 +11,7 @@ No. Phase 1 (maker transactions) always drains before Phase 2 (bundles + regular
 
 **Does every BAM node run the maker plugin?**
 
-No. The Plugin TPU runs only in the regions listed in [Getting started](/bam/maker-plugin/getting-started#sending-protocol).
+Every node in the [BAM node registry](/bam/maker-plugin/getting-started#finding-bam-nodes) accepts maker transactions on UDP port 5012. Send to all of them, or to the node of the upcoming leader.
 
 **Are maker transactions visible onchain?**
 
@@ -24,3 +24,11 @@ Yes. BAM will automatically drop transactions from the regular TPU if it was sch
 **Can I send bundles to the Maker Priority Plugin?**
 
 No.
+
+**Can I use v1 transactions?**
+
+Yes. Set `compute_unit_limit` and `priority_fee_lamports` in the message header. See [Transaction format](/bam/maker-plugin/getting-started#transaction-format).
+
+**My update landed, but not at the top of the batch. Why?**
+
+The copy that landed probably came in through the normal TPU and competed on fees. See [Debugging](/bam/maker-plugin/debugging#landed-without-maker-priority).

@@ -14,6 +14,31 @@ subtitle: Find out what happened to a maker transaction.
    and confirm that the returned seqno is the one you wrote.
 3. **Look up what happened** with the transaction endpoint below.
 
+## Simulate errors
+
+`simulate` reports the first check that failed, so fix it and run it again.
+
+| `error` | What to do |
+| --- | --- |
+| `signer is not enrolled` | The fee payer must be your enrolled signer. Check that you are enrolled on this network |
+| `invalid signer count: expected 1, got N` | Use exactly one signer |
+| `instruction writes to unauthorized account <pubkey>` | Write only to your enrolled markets and your signer. This applies to every instruction |
+| `transaction does not write to an enrolled writable market account` | Mark the market account as writable. Read-only references don't count |
+| `single-market transaction writes to multiple enrolled writable market accounts` | Your program is enrolled in `single_market` mode. Write one market per transaction, or ask Jito to change the mode |
+| `instruction account index out of bounds` | You are writing to an account through an address lookup table. List it directly in the transaction |
+| `transaction contains instruction from disallowed program` | Use only your enrolled program, Compute Budget and the System program |
+| `market oracle update instruction not found` | Add an instruction for your enrolled program |
+| `seqno range out of bounds` | The instruction data is too short for the enrolled seqno offset |
+| `compute unit price below configured minimum` | Raise the priority fee to the [price floor](/bam/maker-plugin/getting-started#transaction-format), or add it if it is missing |
+
+These errors point to a problem with your enrollment, not your transaction.
+Contact Jito if you see one: `no program mapping for signer`,
+`no oracle account filters configured for program`,
+`seqno memcmp not configured for signer/market pair` or
+`seqno length must be 4 or 8 bytes, got N`.
+
+A transaction that BAM cannot read returns HTTP 400 instead of 200.
+
 ## Look up a transaction
 
 ```http

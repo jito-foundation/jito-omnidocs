@@ -57,7 +57,7 @@ curl -X POST https://<node-ip>:9443/api/v1/mpp/simulate \
   -d '{"transaction":"<base64-encoded VersionedTransaction>"}'
 ```
 
-An accepted transaction returns `{"status": "valid", "seqno": "..."}` with the seqno the node extracted; a rejected one returns `{"status": "invalid", "error": "..."}`. It does not execute the transaction or check its signature. Check that the returned seqno is the one you wrote: that confirms your offset.
+An accepted transaction returns `{"status": "valid", "seqno": "..."}` with the seqno the node extracted; a rejected one returns `{"status": "invalid", "error": "..."}`. See [what each error means](/bam/maker-plugin/debugging#simulate-errors). It does not execute the transaction or check its signature. Check that the returned seqno is the one you wrote: that confirms your offset.
 
 The `config`, `simulate` and `validators` endpoints on each node share a limit of 1 request per second per IP. Requests over the limit get HTTP 429, so space out your calls.
 
@@ -73,6 +73,8 @@ Legacy, v0 and v1 (SIMD-0385) transactions are supported. The price floor is the
 | --- | --- | --- |
 | Legacy / v0 | 1,232 bytes | A `SetComputeUnitPrice` instruction of at least 1,000,000 micro-lamports |
 | v1 | 4,096 bytes | The message header: `priority_fee_lamports` must be at least 1 lamport × `compute_unit_limit`, and `compute_unit_limit` must be set and non-zero |
+
+**Lookup tables:** list every account you write to directly in the transaction. A v0 transaction that writes to an account through an address lookup table is rejected.
 
 In a v1 transaction, `priority_fee_lamports` is a total, not a per-CU price, and Compute Budget instructions do not count toward the floor. In a legacy or v0 transaction you can usually leave out `SetLoadedAccountsDataSizeLimit`: maker updates are scheduled first whatever their score. Large v1 transactions can exceed the network's packet size (often about 1,500 bytes), and a UDP datagram that gets fragmented may be lost on the way.
 

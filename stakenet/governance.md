@@ -1,6 +1,17 @@
 ---
 title: StakeNet Governance
 ---
+## JIP-43
+
+JIP-43 aligns the size of the JitoSOL validator set with Solana validator set dynamics.
+It reduces the target delegate count (`num_delegation_validators`) set by JIP-25 from 400 to 250, and raises the minimum stake a validator must hold to enter the pool (`minimum_stake_lamports`) from 5,000 SOL to 25,000 SOL.
+For 12 months after passage, the Dev Council checks at each scoring cycle whether the target delegate count exceeds 80% of eligible validators (validators with a non-zero Steward score, using the median of the last three scoring cycles). If it does, the target is reduced by 25, with at most one reduction per cycle and a floor of 100.
+While stake from a reduction is being moved, the scoring unstake cap may be temporarily raised to up to 10% per cycle. Directed stake under JIP-39 is not affected, and no program code or eligibility criteria change.
+
+Proposal: [JIP-43 Forum Post](https://forum.jito.network/t/jip-43-align-the-jito-stake-pool-to-solana-validator-set-dynamics/1156)
+
+---
+
 ## JIP-33
 
 JIP-33 proposes a strategic partnership between Jito Network and Coinbase to integrate JitoSOL into Coinbase's product ecosystem.
